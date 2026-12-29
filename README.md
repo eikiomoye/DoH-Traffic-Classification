@@ -4,11 +4,15 @@ Author: **Ikiomoye Douglas Emmanuel**
 
 Paper: [Comparative Classification of DNS-over-HTTPS Traffic on the CIRACIC-DoHBrw-2020 Dataset Using Logistic Regression, Random Forest and XGBoost](https://doi.org/10.63158/journalisi.v8i5.1914), *Journal of Information Systems and Informatics*, 8(5), 6503-6534, 2026.
 
+## Reviewer access
+
+See [the reproducibility evidence guide](docs/REPRODUCIBILITY.md) for checksums, configurations, historical results and the status of partition records and predictions. The updated CLI and notebook export row-level partition records, CV fold assignments, predictions and output checksums during a new execution. Original partition files and predictions remain unavailable in the supplied archive.
+
 ## Status
 
 This package contains a reviewed derivative of the original notebook supplied by the author on 9 November 2026. The original embedded Python runner is retained under `provenance/`, and saved tabular displays are retained as source evidence. The edited runner and cleaned notebook have not been run on the full dataset in this review. Original result CSVs and the dataset audit have now been supplied and pass 36 independent consistency checks. These are historical outputs, not new measurements.
 
-See [docs/REVIEW.md](docs/REVIEW.md) for the code review and remaining provenance gaps. The review identifies an interrupted execution record and a difference between the manuscript's Python version and the notebook's saved environment. The result CSVs and dataset audit are included. The run-specific environment and completion records are still missing. Do not silently rewrite the publication's environment claims.
+Read [docs/REVIEW.md](docs/REVIEW.md) before publication. The review identifies an interrupted execution record and a difference between the manuscript's Python version and the notebook's saved environment. The result CSVs and dataset audit are included. The run-specific environment and completion records are still missing. Do not silently rewrite the publication's environment claims.
 
 ## Files
 
@@ -39,7 +43,7 @@ The runner expects string labels `DoH` and `NonDoH`, then maps them to 1 and 0. 
 
 The supplied notebook obtains a cleaned derivative from `dhoogla/cicdohbrw2020`. Official dataset context is available at https://www.unb.ca/cic/datasets/dohbrw-2020.html. No dataset is bundled. Do not substitute raw CIC exports for the cleaned parquet file and claim identical preprocessing.
 
-## Validation
+## Validation performed here
 
 ```bash
 python -m unittest discover -s tests -v
@@ -49,14 +53,12 @@ The review tests isolate the actual helper functions through Python AST extracti
 
 Model configurations, training folds, seeds, scoring formulas, class weighting, estimator `.predict()` behaviour and timing boundaries are retained. This is a maintenance derivative, not a fresh experiment. The legacy output column `pr_auc` means scikit-learn Average Precision, not trapezoidal PR-AUC.
 
-## Research provenance and release
+## Publication
 
-This repository publishes the reviewed code alongside the supplied historical results. It does not claim that the full benchmark was rerun during the review. The supplied CSVs and audit are included as author-provided historical results. The original run-specific environment/configuration/completion JSONs should be added when available. Do not put the full dataset, API tokens or large fitted models in Git.
+No repository has been published as part of this review. Create `eikiomoye/DoH-Traffic-Classification` with an initial README when ready. The supplied CSVs and audit are included as author-provided historical results. The original run-specific environment/configuration/completion JSONs should be added when available. Do not put the full dataset, API tokens or large fitted models in Git.
 
 Software release terms for the original code remain to be selected by the author. The paper's CC BY licence does not automatically establish the licence for this software or the dataset.
 
 ## Saved-result reconciliation
 
 Run `python tools/verify_saved_results.py` from the repository root. This checks the supplied tables and refreshes `results/validation_report.json`; it does not train models. All 36 checks passed during this review. AP and ROC-AUC are reconciled across seeds, but cannot be recomputed from predictions because probability-level output was not supplied. The dataset SHA-256 recorded by the original audit is `a6e20990d1ee21e1bb118bc4cf87eb886d26755ef5e271bb3b99bd8448009410`. This identifies the audit's claimed input; the underlying parquet bytes have not been independently hashed here.
-
-The GitHub Actions **Review checks** workflow runs the isolated helper tests and saved-result reconciliation on Python 3.12. It does not run the full benchmark.

@@ -1,0 +1,57 @@
+{
+  "origin": "Static extraction from provenance/original_runner.py; expressions are Python source, not run-specific resolved values",
+  "models": {
+    "RandomForestClassifier": {
+      "n_estimators": "100",
+      "criterion": "'gini'",
+      "max_depth": "None",
+      "min_samples_split": "2",
+      "min_samples_leaf": "1",
+      "max_features": "'sqrt'",
+      "bootstrap": "True",
+      "class_weight": "'balanced_subsample'",
+      "n_jobs": "n_jobs",
+      "random_state": "seed"
+    },
+    "XGBClassifier": {
+      "n_estimators": "200",
+      "learning_rate": "0.05",
+      "max_depth": "5",
+      "min_child_weight": "1",
+      "subsample": "0.8",
+      "colsample_bytree": "0.8",
+      "gamma": "0.0",
+      "reg_alpha": "0.0",
+      "reg_lambda": "1.0",
+      "objective": "'binary:logistic'",
+      "eval_metric": "'logloss'",
+      "tree_method": "'hist'",
+      "scale_pos_weight": "scale_pos_weight",
+      "n_jobs": "n_jobs",
+      "random_state": "seed",
+      "verbosity": "1"
+    },
+    "LogisticRegression": {
+      "C": "1.0",
+      "solver": "'lbfgs'",
+      "max_iter": "1000",
+      "class_weight": "'balanced'",
+      "random_state": "seed"
+    }
+  },
+  "seeds": [
+    42,
+    52,
+    62
+  ],
+  "test_fraction": 0.2,
+  "cv": {
+    "folds": 3,
+    "stratified": true,
+    "shuffle": true
+  },
+  "label_mapping": {
+    "NonDoH": 0,
+    "DoH": 1
+  }
+}

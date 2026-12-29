@@ -635,6 +635,8 @@ def main() -> int:
     else:
         active_seeds = args.seeds
 
+    # Stable positional IDs refer to the audited parquet row order.
+    source_positions = pd.Series(np.arange(len(df)), index=df.index)
     X = df[feature_columns]
     y = df[TARGET_COLUMN].map({NEGATIVE_LABEL: 0, POSITIVE_LABEL: 1}).astype(np.int8)
 
@@ -665,6 +667,23 @@ def main() -> int:
             stratify=y,
             random_state=seed,
         )
+
+        partition_dir = output_dir / "partitions"
+        partition_dir.mkdir(exist_ok=True)
+        dev_positions = source_positions.loc[X_dev.index].to_numpy()
+        test_positions = source_positions.loc[X_test.index].to_numpy()
+        # Preserve order as well as membership, including CV validation folds.
+        cv_fold = np.full(len(X_dev), -1, dtype=int)
+        partition_cv = StratifiedKFold(n_splits=3, shuffle=True, random_state=seed)
+        if not args.skip_cv:
+            for fold, (_, valid) in enumerate(partition_cv.split(X_dev, y_dev)):
+                cv_fold[valid] = fold
+        pd.concat([
+            pd.DataFrame({"source_row_position": dev_positions,
+                          "partition": "development", "cv_validation_fold": cv_fold}),
+            pd.DataFrame({"source_row_position": test_positions,
+                          "partition": "test", "cv_validation_fold": -1}),
+        ], ignore_index=True).to_csv(partition_dir / f"seed_{seed}.csv.gz", index=False)
 
         class_weights = compute_class_weight(
             class_weight="balanced",
@@ -726,11 +745,7 @@ def main() -> int:
             print(f"Seed {seed}, {model_name}")
 
             if not args.skip_cv:
-                cv = StratifiedKFold(
-                    n_splits=3,
-                    shuffle=True,
-                    random_state=seed,
-                )
+                cv = partition_cv
                 cv_result = cross_validate(
                     clone(estimator),
                     X_dev,
@@ -763,6 +778,16 @@ def main() -> int:
             predictions = estimator.predict(X_test)
             probabilities = probability_scores(estimator, X_test)
             prediction_time = time.perf_counter() - prediction_start
+
+            prediction_dir = output_dir / "predictions"
+            prediction_dir.mkdir(exist_ok=True)
+            safe_model_name = model_name.lower().replace(" ", "_")
+            pd.DataFrame({
+                "source_row_position": test_positions,
+                "y_true": np.asarray(y_test),
+                "y_pred": predictions,
+                "probability_doh": probabilities,
+            }).to_csv(prediction_dir / f"seed_{seed}_{safe_model_name}.csv.gz", index=False)
 
             metric_values, cm = calculate_test_metrics(
                 y_test,
@@ -948,6 +973,12 @@ def main() -> int:
             for path in output_dir.rglob("*")
             if path.is_file()
         ),
+    }
+    manifest["artifact_origin"] = "new execution, not retained historical predictions"
+    manifest["row_identity"] = "zero-based row position in the audited parquet; smoke-test positions refer to the sampled frame"
+    manifest["artifact_sha256"] = {
+        str(path.relative_to(output_dir)): sha256_file(path)
+        for path in sorted(output_dir.rglob("*")) if path.is_file()
     }
     write_json(output_dir / "experiment_manifest.json", manifest)
 
